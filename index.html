@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="数列・論理・言語・空間の25問を毎回ランダムに出題し、推定IQと解き方のタイプ・弱点・伸びしろを分析するテスト。">
+<title>ひらめき推論テスト</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column, a single question card at a time, progress rail on top */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#1b2230; --muted:#5d6878; --line:#d9dee6;
+  --accent:#2f5bd3; --accent-soft:#e4ebfb; --good:#1f8a5b; --bad:#c2413a;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1b212b; --fg:#e6eaf1; --muted:#99a3b3; --line:#2c3441;
+  --accent:#7d9cf0; --accent-soft:#25304a; --good:#4cc38a; --bad:#ef7b72; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1b212b; --fg:#e6eaf1; --muted:#99a3b3; --line:#2c3441;
+  --accent:#7d9cf0; --accent-soft:#25304a; --good:#4cc38a; --bad:#ef7b72; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance;letter-spacing:.02em}
+h2{font-size:1.15rem;margin:0;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.tag{font-size:.75rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.q{font-size:1.08rem;white-space:pre-line}
+.seq{font-family:var(--mono);font-size:1.25rem;font-weight:700;letter-spacing:.04em;padding:12px 14px;background:var(--accent-soft);border-radius:8px;overflow-x:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{font:inherit;font-size:1rem;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;min-width:0}
+.opts button:hover{border-color:var(--accent)}
+.opts button:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opts button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opts b{font-family:var(--mono);color:var(--muted);margin-right:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.btn{font:inherit;font-weight:700;padding:12px 20px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+ul.rules{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.score{font-family:var(--mono);font-size:3.2rem;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.band{display:flex;flex-direction:column;gap:6px}
+.scale{position:relative;height:34px}
+.scale .bar{position:absolute;left:0;right:0;top:10px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--line),var(--accent-soft),var(--accent))}
+.scale .mk{position:absolute;top:2px;width:3px;height:24px;background:var(--fg);border-radius:2px;transform:translateX(-50%)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.rev{display:flex;flex-direction:column;gap:10px}
+.rv{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+.ok{color:var(--good);font-weight:700}.ng{color:var(--bad);font-weight:700}
+#logbox{width:100%;box-sizing:border-box;min-height:180px;font-family:var(--mono);font-size:.8rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.ana{display:flex;flex-direction:column;gap:16px}
+.atype{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:10px;background:var(--accent-soft)}
+.atype h3{margin:0;font-size:1.3rem;color:var(--accent)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.cl{font-size:.78rem;font-weight:700}.cv{font-family:var(--mono);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.cs{font-size:.7rem;color:var(--muted);line-height:1.4}
+.cbars{display:flex;flex-direction:column;gap:8px}
+.cbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cb{display:grid;grid-template-columns:4.2em 1fr 3em;align-items:center;gap:10px;font-size:.9rem}
+.cbt{position:relative;height:10px;background:var(--line);border-radius:5px}
+.cbt i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px}
+.cbt b{position:absolute;left:52%;top:-4px;bottom:-4px;width:2px;background:var(--fg);opacity:.55}
+.cbv{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.asec{display:flex;flex-direction:column;gap:4px}
+@media (max-width:420px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rail i{transition:none}}
+</style>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>ひらめき推論テスト</h1>
+    <p class="muted">数列・論理・空間・言語の25問で、推論力の目安を出します。</p>
+  </header>
+
+  <section id="start" class="card">
+    <h2>はじめる前に</h2>
+    <ul class="rules">
+      <li>全25問、各4択。制限時間は<b>20分</b>です。</li>
+      <li>メモ用紙は使ってOK。電卓・検索はなしで。</li>
+      <li>わからない問題は飛ばして後で戻れます。</li>
+      <li>数値や問題の組み合わせは<b>毎回変わる</b>ので、何度でも挑戦できます。</li>
+      <li>結果は正規の知能検査ではなく、あくまで<b>おおまかな目安</b>です。</li>
+    </ul>
+    <div class="row"><span></span><button class="btn" id="go">テスト開始</button></div>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="meta"><span id="num">Q1 / 25</span><span id="timer">20:00</span></div>
+    <div class="rail"><i id="prog"></i></div>
+    <span class="tag" id="cat"></span>
+    <p class="q" id="qtext"></p>
+    <div class="seq" id="seq" hidden></div>
+    <div class="opts" id="opts"></div>
+    <div class="row">
+      <button class="btn ghost" id="prev">前へ</button>
+      <button class="btn" id="next">次へ</button>
+    </div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <span class="tag">結果</span>
+    <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap">
+      <div class="score" id="iq">—</div>
+      <p class="muted" id="range"></p>
+    </div>
+    <div class="band">
+      <div class="scale"><div class="bar"></div><div class="mk" id="mk"></div></div>
+      <div class="ticks"><span>70</span><span>85</span><span>100</span><span>115</span><span>130</span><span>145</span></div>
+    </div>
+    <p id="summary"></p>
+    <p class="muted">この数値は自作テストからの推定です。本格的に知りたい場合は、WAIS などの標準化された検査を専門機関で受けるのが確実です。</p>
+    <p class="muted" id="hist"></p>
+    <div class="row"><button class="btn ghost" id="again">新しい問題でもう一度</button><button class="btn" id="copy">ログをコピー</button></div>
+    <p class="muted" id="copymsg" hidden></p>
+    <textarea id="logbox" readonly hidden aria-label="テストのログ"></textarea>
+    <h2>くわしい分析</h2>
+    <div class="ana" id="ana"></div>
+    <h2>解答と解説</h2>
+    <div class="rev" id="rev"></div>
+  </section>
+</div>
+
+<script>
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// 数値の選択肢：正解＋紛らわしい候補から3つ（足りなければ近い数で補う）
+function mk(ans,cands,unit=""){
+  const set=new Set([ans]),out=[];
+  for(const c of shuffle(cands)){if(out.length>=3)break;if(Number.isFinite(c)&&c>=0&&!set.has(c)){set.add(c);out.push(c)}}
+  for(let k=1;out.length<3;k++)for(const c of [ans+k,ans-k])if(out.length<3&&c>=0&&!set.has(c)){set.add(c);out.push(c)}
+  return {o:[ans,...out].map(v=>v+unit),a:ans+unit};
+}
+function so(ans,cands){return {o:[ans,...shuffle(cands.filter(c=>c!==ans)).slice(0,3)],a:ans}}
+const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function mkL(p,cands){const r=mk(p,cands.filter(c=>c<=25));return {o:r.o.map(v=>AZ[+v]),a:AZ[p]}}
+const SEQ="? に入る数は？";
+const ser=(t,ans,c,e)=>({c:"数列",t:SEQ,s:t.join(", ")+", ?",...mk(ans,c),e});
+
+const numberGens=[
+()=>{const a=ri(2,5),r=ri(2,3),t=[0,1,2,3,4].map(i=>a*r**i),l=t[4],ans=l*r;
+  return ser(t,ans,[ans+r,ans-r,l+(l-t[3]),l*(r===2?3:2)],`毎回${r}倍。`)},
+()=>{const a=ri(1,9),d=ri(2,4),inc=ri(1,3);let t=[a],df=d;for(let i=0;i<4;i++){t.push(t.at(-1)+df);df+=inc}
+  const ans=t.at(-1)+df;return ser(t,ans,[ans-inc,ans+inc,ans+1,ans-1],`差が${d}から${inc}ずつ増える。次の差は${df}。`)},
+()=>{const a=ri(1,3),b=ri(a,a+3),t=[a,b];while(t.length<6)t.push(t.at(-1)+t.at(-2));
+  const ans=t[4]+t[5];return ser(t,ans,[ans-1,ans+1,ans+2,t[5]*2],"前の2つの数の和。")},
+()=>{const a=ri(1,9),f=ri(1,3),t=[a];for(let i=0;i<4;i++)t.push(t.at(-1)+f*2**i);
+  const ans=t[4]+16*f;return ser(t,ans,[t[4]+8*f,ans+f,ans-f,ans+2],`差が${f}, ${2*f}, ${4*f}, ${8*f}と倍になる。次の差は${16*f}。`)},
+()=>{const a=ri(5,20),p=ri(3,6),m=ri(1,p-1),t=[a];for(let i=0;i<5;i++)t.push(t.at(-1)+(i%2?-m:p));
+  const ans=t.at(-1)-m;return ser(t,ans,[t.at(-1)+p,ans+1,ans-1,t.at(-1)+m],`+${p}と−${m}の繰り返し。`)},
+()=>{const a=ri(1,3),k=ri(2,3),t=[a];for(let i=0;i<4;i++)t.push(t.at(-1)*(k+i));
+  const l=t[4],ans=l*(k+4);return ser(t,ans,[l*(k+3),l*(k+5),ans+l,ans-l],`×${k}, ×${k+1}, ×${k+2}…と掛ける数が1ずつ増える。次は×${k+4}。`)},
+()=>{const n=ri(1,6),c=ri(-1,3),t=[0,1,2,3,4].map(i=>(n+i)**2+c),ans=(n+5)**2+c;
+  return ser(t,ans,[ans+1,ans-1,ans+2,t[4]+(t[4]-t[3])],c===0?`${n}²から順に並ぶ平方数。`:`平方数（${n}², ${n+1}²…）${c>0?`に${c}を足したもの`:"から1を引いたもの"}。`)},
+()=>{const s=ri(1,3),a=ri(15*s+5,15*s+30),t=[a];for(let i=1;i<=4;i++)t.push(t.at(-1)-s*i);
+  const ans=t[4]-5*s;return ser(t,ans,[ans+s,ans-s,t[4]-4*s,ans+1],`差が−${s}, −${2*s}, −${3*s}, −${4*s}。次は−${5*s}。`)},
+()=>{const a=ri(1,5),p=ri(2,4),b=ri(20,40),q=ri(1,3),t=[a,b,a+p,b-q,a+2*p,b-2*q,a+3*p];
+  const ans=b-3*q;return ser(t,ans,[a+4*p,b-2*q,b-4*q,ans+1],`奇数番目は+${p}、偶数番目は−${q}の2つの数列が交互に並ぶ。`)}
+];
+
+const letterGens=[
+()=>{const s=ri(0,3),i=ri(1,2),p=[s];for(let k=0;k<4;k++)p.push(p.at(-1)+i+k);const ans=p[4]+i+4;
+  return {c:"文字列",t:"? に入るアルファベットは？",s:p.map(x=>AZ[x]).join(", ")+", ?",...mkL(ans,[ans-1,ans+1,ans+2,ans-2]),e:`進む数が${i}, ${i+1}, ${i+2}, ${i+3}と増える。次は${i+4}つ先。`}},
+()=>{const s=ri(22,25),st=ri(2,3),p=[0,1,2,3].map(k=>s-st*k),ans=s-st*4;
+  return {c:"文字列",t:"? に入るアルファベットは？",s:p.map(x=>AZ[x]).join(", ")+", ?",...mkL(ans,[ans-1,ans+1,ans+2,ans-2]),e:`${st}つずつ戻る。`}}
+];
+
+const verbalPool=[
+{t:"医者 : 病院 ＝ 教師 : ?",o:["生徒","授業","学校","黒板"],a:"学校",e:"人とその働く場所の関係。"},
+{t:"指 : 手 ＝ つま先 : ?",o:["靴","足","かかと","膝"],a:"足",e:"部分と全体の関係。"},
+{t:"ひよこ : 鶏 ＝ おたまじゃくし : ?",o:["魚","カエル","イモリ","メダカ"],a:"カエル",e:"子どもと成体の関係。"},
+{t:"鉛筆 : 書く ＝ はさみ : ?",o:["紙","切る","刃","文房具"],a:"切る",e:"道具とその用途の関係。"},
+{t:"寒い : 暑い ＝ 深い : ?",o:["高い","浅い","広い","低い"],a:"浅い",e:"反対の意味の関係。"},
+{t:"本 : 読む ＝ 音楽 : ?",o:["歌手","聴く","楽器","作る"],a:"聴く",e:"対象とそれを受け取る動作の関係。"},
+{t:"仲間はずれはどれ？",o:["犬","鮫","馬","牛"],a:"鮫",e:"鮫だけ哺乳類ではない。"},
+{t:"仲間はずれはどれ？",o:["三角形","四角形","円","五角形"],a:"円",e:"円だけ直線の辺がない。"},
+{t:"仲間はずれはどれ？",o:["2","3","5","9"],a:"9",e:"9だけ素数ではない（3×3）。"},
+{t:"仲間はずれはどれ？",o:["東京","大阪","パリ","名古屋"],a:"パリ",e:"パリだけ日本の都市ではない。"},
+{t:"仲間はずれはどれ？",o:["ピアノ","バイオリン","チェロ","ギター"],a:"ピアノ",e:"ピアノだけ弦を直接はじいたりこすったりせず、鍵盤で弾く。"}
+];
+
+const logicGens=[
+()=>({t:"「すべてのAはBである」「あるBはCである」\nこのとき「あるAはCである」は？",o:["必ず正しい","必ず誤り","どちらとも言えない","Cは存在しない"],a:"どちらとも言えない",e:"CであるBが、Aではない部分のBかもしれない。"}),
+()=>{const n=shuffle(["太郎","花子","次郎","美咲","健太","由美"]).slice(0,4);
+  const st=shuffle([0,1,2].map(i=>`${n[i]}は${n[i+1]}より背が高い。`)).join("\n"),low=Math.random()<.5;
+  return {t:`${st}\n一番背が${low?"低い":"高い"}のは？`,o:n.slice(),a:low?n[3]:n[0],e:`${n.join(" ＞ ")} の順。`}},
+()=>{const n=ri(3,9),m=pick([50,80,100,120,200]);
+  return {t:`${n}台の機械で${n}個の部品を作るのに${n}分かかる。\n${m}台で${m}個作るには何分？`,...mk(n,[1,m,n*2,Math.round(m/n)],"分"),e:`1台が${n}分で1個作る。台数と個数が同じなら時間も同じ。`}},
+()=>{const b=pick([50,100,150,200,250]),D=pick([500,1000,1500]),T=D+2*b;
+  return {t:`バットとボールで合計${T}円。バットはボールより${D}円高い。\nボールはいくら？`,...mk(b,[T-D,b+50,b*3,T-D+50],"円"),e:`ボールをxとすると 2x+${D}=${T} → x=${b}。`}},
+()=>{const d=ri(20,60);return {t:`池の睡蓮の葉は毎日2倍に増え、${d}日で池全体を覆う。\n池の半分を覆うのは何日目？`,...mk(d-1,[Math.floor(d/2),d-2,Math.floor(d*.75)],"日目"),e:"翌日に2倍で全体になるので、その前日が半分。"}},
+()=>({t:"A・B・Cの3人のうち1人だけ嘘をつく。\nA「Bが嘘つき」 B「私は嘘をついていない」 C「Aは本当のことを言っている」\n嘘つきは？",o:["A","B","C","決められない"],a:"B",e:"Bが嘘つきなら全員の発言と整合する。Aが嘘つきだとCも嘘になり2人になって矛盾。"}),
+()=>{const y=ri(5,15);return {t:`父の年齢は子の3倍。${y}年後には父の年齢が子の2倍になる。\n今の子の年齢は？`,...mk(y,[2*y,y+5,y-2,3*y],"歳"),e:`子をxとすると 3x+${y}=2(x+${y}) → x=${y}。`}},
+()=>{const f=ri(4,12),b=ri(4,12),ans=f+b-1;return {t:`行列で、あなたは前から${f}番目、後ろから${b}番目。\n行列は全部で何人？`,...mk(ans,[f+b,f+b-2,f+b+1],"人"),e:`${f}+${b}だと自分を2回数えているので1を引く。`}},
+()=>{const a=pick([2,3,4,5]),k=ri(8,20),L=a*k;return {t:`長さ${L}mのまっすぐな道に、端から端まで${a}m間隔で木を植える。\n両端にも植えるとき、全部で何本？`,...mk(k+1,[k,k-1,k+2],"本"),e:`間隔は${L}÷${a}=${k}個。木は間隔の数より1本多い。`}}
+];
+
+const WD=["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"];
+const calcGens=[
+()=>{const n=ri(6,12),ans=n*(n-1)/2;return {c:"計算",t:`${n}人が全員と1回ずつ握手すると、握手は全部で何回？`,...mk(ans,[n*(n-1),n*n,ans+n,ans-n],"回"),e:`${n}×${n-1}÷2=${ans}。`}},
+()=>{const h=ri(1,11),m=pick([10,15,20,30,40,45]),ha=30*h+m/2,ma=6*m,d=Math.abs(ha-ma),ans=Math.min(d,360-d),nd=Math.abs(30*h-ma),naive=Math.min(nd,360-nd);
+  return {c:"計算",t:`時計が${h}時${m}分を指しているとき、長針と短針の間の角度（小さい方）は？`,...mk(ans,[naive,ans+15,ans+30,Math.abs(ans-30)],"度"),e:`短針は1分に0.5度動く。短針${ha}度、長針${ma}度で差は${ans}度。`}},
+()=>{const W=ri(0,6),D=ri(1,12),E=ri(D+5,31),ans=WD[(W+E-D)%7];
+  return {c:"計算",t:`ある月の${D}日が${WD[W]}。その月が31日まであるとき、${E}日は何曜日？`,...so(ans,WD),e:`${E-D}日後。7で割った余り${(E-D)%7}日分だけ曜日が進む。`}},
+()=>{const n=ri(3,5),ty=ri(0,3),v=[(n-2)**3,6*(n-2)**2,12*(n-2),8],lab=["どの面も塗られていない","ちょうど1面だけ塗られている","ちょうど2面だけ塗られている","ちょうど3面塗られている"],
+  ex=[`内側の${n-2}×${n-2}×${n-2}の部分。`,`各面の内側${n-2}×${n-2}個 × 6面。`,`辺の両端を除いた${n-2}個 × 12本。`,"角の8個。"];
+  return {c:"空間",t:`立方体を${n}×${n}×${n}の${n**3}個の小立方体に切り分ける。切る前に外側を全部塗っていた。\n${lab[ty]}小立方体は何個？`,...mk(v[ty],[...v,n*n,(n-1)**3,6*n]),e:ex[ty]}},
+()=>{const f=ri(1,3),h=ri(1,2),L=2**f,ans=h*L;return {c:"空間",t:`紙を半分に折る操作を${f}回くり返す。折ったまま、折り目にかからない位置に${h}か所穴をあけて広げると、穴はいくつ？`,...mk(ans,[h*L/2,h*L*2,h*(f+1),h*f*3]),e:`紙が${L}枚重なっているので${h}×${L}=${ans}。`}}
+];
+
+function buildTest(){
+  return [
+    ...shuffle(numberGens).map(g=>g()),
+    ...letterGens.map(g=>g()),
+    ...shuffle(verbalPool).slice(0,3).map(q=>({c:"言語",...q})),
+    ...shuffle(logicGens).slice(0,6).map(g=>({c:"論理",...g()})),
+    ...calcGens.map(g=>g())
+  ];
+}
+//==UI
+let Q=[],N=25;const LIMIT=20*60;
+let ans=[], order=[], cur=0, left=LIMIT, tick=null, qTime=[], qStart=0;
+const $=id=>document.getElementById(id);
+function fmt(s){s=Math.round(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function stamp(){const t=performance.now();if(qTime.length)qTime[cur]+=(t-qStart)/1000;qStart=t}
+function go(n){stamp();cur=n;render()}
+function start(){
+  Q=buildTest(); N=Q.length;
+  ans=Array(N).fill(null); order=Q.map(q=>shuffle(q.o)); cur=0; left=LIMIT; qTime=Array(N).fill(0); qStart=performance.now();
+  $("start").hidden=true; $("result").hidden=true; $("quiz").hidden=false;
+  clearInterval(tick); tick=setInterval(()=>{left--; $("timer").textContent=fmt(Math.max(left,0)); if(left<=0) finish();},1000);
+  $("timer").textContent=fmt(left); render(); window.scrollTo(0,0);
+}
+function render(){
+  const q=Q[cur];
+  $("num").textContent=`Q${cur+1} / ${N}`;
+  $("prog").style.width=(ans.filter(x=>x!==null).length/N*100)+"%";
+  $("cat").textContent=q.c; $("qtext").textContent=q.t;
+  $("seq").hidden=!q.s; $("seq").textContent=q.s||"";
+  const box=$("opts"); box.innerHTML="";
+  order[cur].forEach((o,i)=>{
+    const b=document.createElement("button"); b.id="opt"+i;
+    b.innerHTML=`<b>${"ABCD"[i]}</b>`; b.append(o);
+    if(ans[cur]===o) b.classList.add("sel");
+    b.onclick=()=>{ans[cur]=o; if(cur<N-1)go(cur+1); else render()};
+    box.append(b);
+  });
+  $("prev").disabled=cur===0;
+  $("next").textContent=cur===N-1?"採点する":"次へ";
+}
+function loadHist(){try{return JSON.parse(localStorage.getItem("iqHist")||"[]").map(x=>typeof x==="number"?{iq:x}:x)}catch(e){return []}}
+function saveHist(h){try{localStorage.setItem("iqHist",JSON.stringify(h.slice(-20)))}catch(e){}}
+const toIq=c=>Math.round(Math.min(145,Math.max(70,100+(c-13)/4.5*15)));
+
+// ---- くわしい分析 ----
+const TRAP=/すべてのA|台の機械|バットとボール|睡蓮|嘘をつく|行列で|間隔で木|時計が/;
+const CAT_ORDER=["数列","文字列","言語","論理","計算","空間"];
+const TIPS={
+  "数列":"隣り合う数の差を書き出し、差がどう変わるかを見ると法則が見つかりやすくなります。",
+  "文字列":"A=1, B=2…と数字に置き換えて、数列として解くと速く正確になります。",
+  "言語":"2つの言葉の関係を「〇〇は△△の□□」と文にしてから選択肢に当てはめます。",
+  "論理":"条件を図や表に書き出し、直感で選んだ答えを条件に戻して確かめます。",
+  "計算":"答えを出したら、逆算や概算など別の方法で一度確かめます。",
+  "空間":"2×2のような小さいサイズで試して法則を見つけてから当てはめます。"
+};
+function isNear(q,u){
+  if(u==null||u===q.a)return false;
+  if(WD.includes(q.a)){const d=Math.abs(WD.indexOf(u)-WD.indexOf(q.a));return Math.min(d,7-d)<=2}
+  if(/^[A-Z]$/.test(q.a))return Math.abs(AZ.indexOf(u)-AZ.indexOf(q.a))<=2;
+  const a=parseFloat(q.a),b=parseFloat(u);if(isNaN(a)||isNaN(b))return false;
+  return Math.abs(a-b)<=Math.max(2,Math.abs(a)*0.02);
+}
+function analyze(correct,used,hist){
+  const A={near:[],far:[],unans:[],trap:[0,0],cats:{}};
+  Q.forEach((q,i)=>{
+    const c=A.cats[q.c]||(A.cats[q.c]={ok:0,n:0,t:0});c.n++;c.t+=qTime[i];
+    const ok=ans[i]===q.a;if(ok)c.ok++;
+    if(TRAP.test(q.t)){A.trap[1]++;if(ok)A.trap[0]++}
+    if(ans[i]===null)A.unans.push(i);else if(!ok)(isNear(q,ans[i])?A.near:A.far).push(i);
+  });
+  const wrong=A.near.length+A.far.length, tr=A.trap[1]?A.trap[0]/A.trap[1]:0;
+  if(correct>=21){A.type="安定型";A.desc="法則の発見も計算もほぼミスなくこなせています。難しい問題でも崩れにくいタイプです。"}
+  else if(A.near.length>=3&&A.near.length>=wrong/2){A.type="ひらめき先行型";A.desc="法則をつかむのは速い一方、最後の計算や数え上げで点をこぼしています。考え方は合っているので、見直しの習慣をつけるだけで伸びるタイプです。"}
+  else if(A.unans.length>=4){A.type="じっくり型";A.desc="1問ずつ丁寧に考える分、時間が足りなくなっています。解けない問題を早めに飛ばす判断が伸びしろです。"}
+  else if(tr>=0.7&&A.far.length>=A.near.length){A.type="発想型";A.desc="ひっかけ問題の罠を見抜く力があります。ミスは法則そのものの見落としが中心なので、パターンの引き出しを増やすと伸びます。"}
+  else if(A.trap[1]&&tr<=0.4){A.type="直感先行型";A.desc="ひっかけ問題で、最初に浮かんだ答えを選びがちです。一度立ち止まって条件を読み直すと得点が上がります。"}
+  else {A.type="バランス型";A.desc="特定の弱点に偏らず、ジャンル全体で平均的に得点しています。"}
+  // 時間の使い方
+  const t=[];
+  if(A.unans.length){
+    t.push(used>=LIMIT-30?`時間切れで${A.unans.length}問が未回答でした。`:`${A.unans.length}問を飛ばしたまま戻らずに終えています。`);
+  }
+  if(used<LIMIT*0.5&&correct<16)t.push("時間を半分以上残して終えています。急ぎすぎてミスが増えた可能性があります。");
+  const slow=Object.entries(A.cats).map(([k,c])=>[k,c.t/c.n]).sort((a,b)=>b[1]-a[1])[0];
+  if(slow)t.push(`1問あたり平均 ${Math.round(used/N)}秒。一番時間をかけたのは「${slow[0]}」（1問平均${Math.round(slow[1])}秒）です。`);
+  A.time=t.join("");
+  // 伸びしろ
+  A.pot=Math.min(N,correct+Math.round((A.near.length+A.unans.length)/2));
+  // アドバイス
+  const weak=CAT_ORDER.filter(k=>A.cats[k]&&A.cats[k].ok/A.cats[k].n<0.5);
+  A.strong=CAT_ORDER.filter(k=>A.cats[k]&&A.cats[k].ok/A.cats[k].n>=0.75);
+  A.weak=weak;
+  A.tips=[];
+  if(A.near.length>=2)A.tips.push("答えを選ぶ前に、1つ前の項や問題文の数値に当てはめて検算します。惜しいミスの多くはこれで防げます。");
+  if(A.unans.length)A.tips.push("1問に1分以上かかったら印をつけて飛ばし、最後に戻ります。");
+  weak.slice(0,2).forEach(k=>A.tips.push(`${k}：${TIPS[k]}`));
+  if(!A.tips.length)A.tips.push("制限時間を15分に縮めて挑戦すると、さらに実力が測りやすくなります。");
+  // 過去との比較
+  const past=hist.slice(0,-1).filter(x=>x.cats);
+  A.cmp=past.length?CAT_ORDER.filter(k=>A.cats[k]).map(k=>{
+    let ok=0,n=0;past.forEach(p=>{if(p.cats[k]){ok+=p.cats[k][0];n+=p.cats[k][1]}});
+    return n?[k,A.cats[k].ok/A.cats[k].n-ok/n]:null}).filter(Boolean):[];
+  A.pastN=past.length;
+  return A;
+}
+const pct=x=>Math.round(x*100);
+function renderAnalysis(A,correct){
+  const qn=a=>a.map(i=>"Q"+(i+1)).join("・");
+  const chips=[
+    ["惜しいミス",A.near.length,"答えまであと一歩（1〜2ずれなど）"],
+    ["方針違い",A.far.length,"法則や解き方の取り違え"],
+    ["未回答",A.unans.length,"時間切れ・飛ばしたまま"],
+    ["ひっかけ問題",`${A.trap[0]}/${A.trap[1]}`,"直感だと間違えやすい問題の正答"]
+  ];
+  let h=`<div class="atype"><span class="tag">解き方のタイプ</span><h3>${A.type}</h3><p>${A.desc}</p></div>`;
+  h+=`<div class="chips">${chips.map(c=>`<div class="chip"><span class="cl">${c[0]}</span><span class="cv">${c[1]}</span><span class="cs">${c[2]}</span></div>`).join("")}</div>`;
+  if(A.near.length)h+=`<p class="muted">惜しいミス：${qn(A.near)}</p>`;
+  h+=`<div class="cbars"><div class="cbh"><span class="tag">ジャンル別</span><span class="muted">縦線＝想定平均（約5割）</span></div>`;
+  CAT_ORDER.filter(k=>A.cats[k]).forEach(k=>{const c=A.cats[k],r=c.ok/c.n;
+    h+=`<div class="cb"><span class="cbn">${k}</span><span class="cbt"><i style="width:${pct(r)}%"></i><b></b></span><span class="cbv">${c.ok}/${c.n}</span></div>`});
+  h+=`</div>`;
+  if(A.strong.length||A.weak.length)h+=`<p>${A.strong.length?`得意：<b>${A.strong.join("・")}</b>　`:""}${A.weak.length?`苦手：<b>${A.weak.join("・")}</b>`:""}</p>`;
+  h+=`<div class="asec"><span class="tag">時間の使い方</span><p>${A.time}</p></div>`;
+  if(A.pot>correct)h+=`<div class="asec"><span class="tag">伸びしろ</span><p>惜しいミスと未回答を半分拾えると <b>${A.pot}問正解</b>、推定IQ <b>${toIq(A.pot)}</b> 前後になります。</p></div>`;
+  if(A.cmp.length)h+=`<div class="asec"><span class="tag">これまで${A.pastN}回との比較</span><p>${A.cmp.map(([k,d])=>`${k} <b class="${d>=0?"ok":"ng"}">${d>=0?"+":""}${pct(d)}pt</b>`).join("　")}</p></div>`;
+  h+=`<div class="asec"><span class="tag">次回のアドバイス</span><ul class="rules">${A.tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
+  $("ana").innerHTML=h;
+}
+
+function finish(){
+  stamp(); clearInterval(tick);
+  const correct=Q.reduce((n,q,i)=>n+(ans[i]===q.a?1:0),0);
+  const used=LIMIT-Math.max(left,0);
+  // 自作推定：平均正答13問 = 100、1SD ≒ 4.5問。時間を半分以上残した高得点に小さな加点。
+  let iq=100+(correct-13)/4.5*15;
+  if(correct>=20 && used<LIMIT/2) iq+=3;
+  iq=Math.round(Math.min(145,Math.max(70,iq)));
+  $("quiz").hidden=true; $("result").hidden=false;
+  $("iq").textContent=iq;
+  $("range").textContent=`目安 ${Math.max(70,iq-8)}〜${Math.min(145,iq+8)}　正解 ${correct}/${N}　所要 ${fmt(used)}`;
+  $("mk").style.left=((iq-70)/75*100)+"%";
+  const s = iq>=130?"かなり高い推論力です。特に複数ステップの論理問題に強い傾向。":
+            iq>=115?"平均を上回る推論力です。":
+            iq>=95?"平均的な範囲です。":
+            iq>=85?"やや平均を下回る結果ですが、体調や集中度でも大きく変わります。":
+                   "今回は低めでした。時間切れや焦りの影響もあるので、落ち着いて再挑戦してみてください。";
+  $("summary").textContent=s;
+  const cats={};Q.forEach((q,i)=>{const c=cats[q.c]||(cats[q.c]=[0,0]);c[1]++;if(ans[i]===q.a)c[0]++});
+  const h=loadHist(); h.push({iq,cats}); saveHist(h);
+  const iqs=h.map(x=>x.iq);
+  if(h.length>1){const avg=Math.round(iqs.reduce((a,b)=>a+b,0)/h.length);
+    $("hist").textContent=`これまで${h.length}回の平均 ${avg}（直近: ${iqs.slice(-5).join(" → ")}）。回数を重ねた平均のほうが目安として安定します。`}
+  else $("hist").textContent="";
+  const A=analyze(correct,used,h); renderAnalysis(A,correct);
+  lastLog=buildLog(iq,correct,used,iqs,A); $("logbox").hidden=true; $("copymsg").hidden=true;
+  const rev=$("rev"); rev.innerHTML="";
+  Q.forEach((q,i)=>{
+    const ok=ans[i]===q.a, d=document.createElement("div"); d.className="rv";
+    const tag=ok?"":ans[i]===null?"":isNear(q,ans[i])?"（惜しい）":"";
+    d.innerHTML=`<div><span class="${ok?"ok":"ng"}">${ok?"○":"×"}</span> Q${i+1}（${q.c}）${tag} 正解：<b></b> <span class="muted">${Math.round(qTime[i])}秒</span></div><div class="muted"></div>`;
+    d.querySelector("b").textContent=q.a+(ok?"":`　／あなた：${ans[i]??"未回答"}`);
+    d.querySelector("div.muted").textContent=q.e;
+    rev.append(d);
+  });
+  window.scrollTo(0,0);
+}
+let lastLog="";
+function buildLog(iq,correct,used,h,A){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  const L=[
+    "# ひらめき推論テスト 結果ログ",
+    `実施日時: ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,
+    `推定IQ: ${iq}（目安 ${Math.max(70,iq-8)}〜${Math.min(145,iq+8)}／自作テストによる推定で、標準化された検査ではない）`,
+    `正解数: ${correct}/${N}　所要時間: ${fmt(used)}（制限 ${fmt(LIMIT)}）`,
+    `換算式: IQ = 100 + (正解数 − 13) ÷ 4.5 × 15`
+  ];
+  if(h.length>1) L.push(`過去の推定IQ（古い順）: ${h.join(", ")}`);
+  L.push("","## くわしい分析",`解き方のタイプ: ${A.type} — ${A.desc}`,
+    `惜しいミス: ${A.near.length}問${A.near.length?"（"+A.near.map(i=>"Q"+(i+1)).join(", ")+"）":""}`,
+    `方針違い: ${A.far.length}問　未回答: ${A.unans.length}問　ひっかけ問題: ${A.trap[0]}/${A.trap[1]}`,
+    `時間の使い方: ${A.time}`);
+  if(A.pot>correct)L.push(`伸びしろ: 惜しいミスと未回答を半分拾えると${A.pot}問正解、推定IQ ${toIq(A.pot)}前後`);
+  if(A.cmp.length)L.push(`過去${A.pastN}回との比較: ${A.cmp.map(([k,d])=>`${k} ${d>=0?"+":""}${pct(d)}pt`).join(", ")}`);
+  L.push("アドバイス:",...A.tips.map(t=>"- "+t));
+  L.push("","## ジャンル別正答（1問平均時間）",...CAT_ORDER.filter(k=>A.cats[k]).map(k=>{const c=A.cats[k];return `- ${k}: ${c.ok}/${c.n}（${Math.round(c.t/c.n)}秒）`}),"","## 各問題");
+  Q.forEach((q,i)=>{
+    const ok=ans[i]===q.a;
+    L.push("",`### Q${i+1}［${q.c}］${ok?"正解":ans[i]===null?"未回答":isNear(q,ans[i])?"不正解（惜しい）":"不正解"}　${Math.round(qTime[i])}秒`,q.t);
+    if(q.s) L.push(`数列: ${q.s}`);
+    L.push(`選択肢: ${order[i].join(" / ")}`,`正解: ${q.a}`,`あなたの回答: ${ans[i]??"未回答"}`,`解説: ${q.e}`);
+  });
+  return L.join("\n");
+}
+$("copy").onclick=()=>{
+  const box=$("logbox"),msg=$("copymsg");
+  box.value=lastLog;
+  const fallback=()=>{box.hidden=false;box.focus();box.select();msg.hidden=false;msg.textContent="自動コピーできなかったので、下の欄を全選択してコピーしてください。"};
+  try{
+    navigator.clipboard.writeText(lastLog).then(()=>{msg.hidden=false;msg.textContent="コピーしました。AIとのチャットに貼り付けて使えます。";box.hidden=true},fallback);
+  }catch(e){fallback()}
+};
+$("go").onclick=start; $("again").onclick=start;
+$("prev").onclick=()=>{if(cur>0)go(cur-1)};
+$("next").onclick=()=>{if(cur<N-1)go(cur+1);else finish()};
+</script>
+</body>
+</html>
