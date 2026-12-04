@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="4つのミニゲームでのふるまいから、衝動のブレーキ・集中・惑わされにくさ・リスクの取り方・待つ力を分析するテスト。">
+<title>ふるまい心理ラボ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column; each game is a square play stage with controls below; result = type card + spectrum bars with a shaded "typical" band */
+:root{
+  --bg:#f6f3f5; --surface:#ffffff; --fg:#241a22; --muted:#6b5c67; --line:#e2d9df;
+  --accent:#8a3f7a; --accent-soft:#f6e6f1;
+  --c-red:#d0312d; --c-blue:#1f5fd1; --c-yellow:#c99700; --c-green:#1e9e4a;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171215; --surface:#211a1f; --fg:#efe6ec; --muted:#a897a3; --line:#3a2e36;
+  --accent:#e08cc9; --accent-soft:#3a2335;
+  --c-red:#ff5a52; --c-blue:#5b9bff; --c-yellow:#ffd23f; --c-green:#3fd07a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171215; --surface:#211a1f; --fg:#efe6ec; --muted:#a897a3; --line:#3a2e36;
+  --accent:#e08cc9; --accent-soft:#3a2335;
+  --c-red:#ff5a52; --c-blue:#5b9bff; --c-yellow:#ffd23f; --c-green:#3fd07a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+[hidden]{display:none!important}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance;letter-spacing:.02em}
+h2{font-size:1.15rem;margin:0;text-wrap:balance}
+h3{margin:0}
+p{margin:0}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{font-size:.75rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.btn{font:inherit;font-weight:700;padding:12px 20px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer;touch-action:manipulation}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.sw:focus-visible,.ddo button:focus-visible,.mopts button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ul.rules{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.games div{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.games b{font-size:.95rem}.games span{font-size:.8rem;color:var(--muted);line-height:1.5}
+.ib{display:flex;flex-direction:column;gap:10px}
+.mini{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em;margin:0 .15em}
+.mini.go{background:var(--c-green);border-radius:50%}.mini.nogo{background:var(--c-red);border-radius:3px}
+.rail{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--accent);width:0}
+.stage{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:1;border-radius:16px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+#gStage{cursor:pointer}
+#gStim{width:44%;aspect-ratio:1}
+#gStim.go{background:var(--c-green);border-radius:50%}
+#gStim.nogo{background:var(--c-red);border-radius:12%}
+.fb{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:700;min-height:1.7em}
+#sWord{font-size:3.4rem;font-weight:700;letter-spacing:.06em}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw{font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;touch-action:manipulation;min-width:0}
+.sw i{width:38px;height:38px;border-radius:50%}
+.sw span{font-size:.8rem;color:var(--muted)}
+#balloon{width:18%;aspect-ratio:1;border-radius:50% 50% 47% 47%;background:var(--c-red);box-shadow:inset -10px -12px 0 rgba(0,0,0,.12),inset 8px 8px 0 rgba(255,255,255,.22);transition:width .12s}
+#balloon.pop{animation:pop .3s forwards}
+@keyframes pop{to{transform:scale(1.35);opacity:0}}
+.bstat{display:flex;justify-content:space-between;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.95rem}
+.ddo{display:flex;flex-direction:column;gap:10px}
+.ddo button{font:inherit;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 18px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);cursor:pointer;touch-action:manipulation}
+.ddo button:hover,.mopts button:hover,.sw:hover{border-color:var(--accent)}
+.ddo small{font-size:1rem}.ddo b{font-family:var(--mono);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.mopts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mopts button{font:inherit;padding:12px 2px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;min-width:0;font-size:.9rem}
+.atype{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:10px;background:var(--accent-soft)}
+.atype h3{font-size:1.35rem;color:var(--accent);text-wrap:balance}
+.axes{display:flex;flex-direction:column;gap:14px}
+.ax{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.axh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.axh span{font-family:var(--mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.axbar{position:relative;height:12px;border-radius:6px;background:var(--line);margin:4px 11px}
+.axbar .band{position:absolute;top:0;bottom:0;background:var(--accent-soft);outline:1px dashed var(--accent);border-radius:6px}
+.axbar .mk{position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);transform:translateX(-50%)}
+.axl{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted)}
+.ax p{font-size:.92rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:5px;background:var(--accent-soft);outline:1px dashed var(--accent);vertical-align:-1px;margin-right:6px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);vertical-align:-1px;margin-right:6px}
+.note{padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:.92rem}
+.asec{display:flex;flex-direction:column;gap:6px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700}
+.raw{font-family:var(--mono);font-size:.78rem;white-space:pre-wrap;overflow-x:auto;margin:8px 0 0;color:var(--muted)}
+#logbox{width:100%;box-sizing:border-box;min-height:180px;font-family:var(--mono);font-size:.8rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+@media (max-width:420px){.games{grid-template-columns:1fr}.mopts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#balloon{transition:none}#balloon.pop{animation:none;opacity:0}}
+</style>
+<style>*{box-sizing:border-box}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.back{font-size:.85rem;color:var(--muted);text-decoration:none}.back:hover{color:var(--accent)}</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <a class="back" href="../">← テスト一覧</a>
+    <h1>ふるまい心理ラボ</h1>
+    <p class="muted">4つのミニゲームでの「ふるまい」から、とっさの判断・集中・リスクの取り方・待つ力を読み取ります。</p>
+  </header>
+
+  <section id="home" class="card screen">
+    <h2>どんなテスト？</h2>
+    <p>質問に答えるのではなく、ゲーム中の反応の速さ、ミス、選び方を記録して分析します。自分をよく見せようとしても隠しにくいのが特徴です。</p>
+    <div class="games">
+      <div><b>1. 止まれるか</b><span>緑はタップ、赤は我慢。衝動のブレーキと集中の持続</span></div>
+      <div><b>2. 色を答える</b><span>文字ではなく色を選ぶ。惑わされにくさ</span></div>
+      <div><b>3. 風船</b><span>割れる前に止める。リスクの取り方</span></div>
+      <div><b>4. 今か、あとか</b><span>少なく今か、多く後か。待つ力</span></div>
+    </div>
+    <ul class="rules">
+      <li>全部で8〜10分ほど。静かな場所で、途中で中断しないでやるのがおすすめです。</li>
+      <li>スマホでもパソコンでも遊べます。比べるときは同じ端末で。</li>
+      <li>研究で使われる課題を簡略化した自作版です。性格や病気を判定するものではありません。</li>
+    </ul>
+    <div class="row"><span></span><button class="btn" id="go">はじめる</button></div>
+  </section>
+
+  <section id="intro" class="card screen" hidden>
+    <span class="tag" id="iN"></span>
+    <h2 id="iT"></h2>
+    <div class="ib" id="iB"></div>
+    <div class="row"><span></span><button class="btn" id="iGo">始める</button></div>
+  </section>
+
+  <section id="gng" class="card screen" hidden>
+    <div class="meta"><span id="gTag">練習</span><span id="gCount"></span></div>
+    <div class="rail"><i id="gProg"></i></div>
+    <div class="stage" id="gStage"><div id="gStim"></div><p class="fb" id="gFb"></p></div>
+    <p class="muted" style="text-align:center"><span class="mini go"></span>緑の丸はタップ　<span class="mini nogo"></span>赤の四角はタップしない</p>
+  </section>
+
+  <section id="meta" class="card screen" hidden>
+    <span class="tag">ひとつ質問</span>
+    <p style="font-weight:700">さっきのゲームで、<span class="mini nogo"></span>赤い四角なのにタップしてしまったのは、何回くらいだと思いますか？</p>
+    <p class="muted" id="metaN"></p>
+    <div class="mopts" id="metaOpts">
+      <button>0回</button><button>1〜2回</button><button>3〜5回</button><button>6〜9回</button><button>10回以上</button>
+    </div>
+  </section>
+
+  <section id="stroop" class="card screen" hidden>
+    <div class="meta"><span id="sTag">練習</span><span id="sCount"></span></div>
+    <div class="stage"><div id="sWord">+</div><p class="fb" id="sFb"></p></div>
+    <div class="swatches" id="sBtns"></div>
+    <p class="muted" style="text-align:center">文字の意味ではなく、<b>文字の色</b>を選ぶ</p>
+  </section>
+
+  <section id="bart" class="card screen" hidden>
+    <div class="meta"><span id="bN"></span><span id="bTotal"></span></div>
+    <div class="stage"><div id="balloon"></div><p class="fb" id="bMsg"></p></div>
+    <div class="bstat"><span id="bCur"></span><span class="muted">1回 +10円</span></div>
+    <div class="row"><button class="btn" id="bPump">ふくらませる</button><button class="btn ghost" id="bCol">受け取る</button></div>
+  </section>
+
+  <section id="dd" class="card screen" hidden>
+    <div class="meta"><span>もらうならどっち？</span><span id="dCount"></span></div>
+    <div class="ddo"><button id="dA"></button><button id="dB"></button></div>
+    <p class="muted">正解はありません。本当にもらえるつもりで、直感で選んでください。</p>
+  </section>
+
+  <section id="result" class="card screen" hidden>
+    <span class="tag">あなたのふるまいプロフィール</span>
+    <div class="atype"><h3 id="rType"></h3><p id="rDesc"></p></div>
+    <p class="note" id="rAdhd"></p>
+    <div class="legend"><span><i></i>一般的な範囲（目安）</span><span><b></b>あなた</span></div>
+    <div class="axes" id="rAxes"></div>
+    <div class="asec"><span class="tag">ゲームから見えたこと</span><ul class="rules" id="rIns"></ul></div>
+    <details><summary>くわしい数値</summary><pre class="raw" id="rRaw"></pre></details>
+    <p class="muted">各ゲームは研究で使われる課題（Go/No-Go、ストループ、BART、遅延割引）を簡略化した自作版です。「一般的な範囲」は研究報告をもとにしたおおまかな目安で、この形式で標準化したものではありません。眠気や体調、端末の反応速度でも結果は変わります。</p>
+    <p class="muted" id="rHist"></p>
+    <div class="row"><button class="btn ghost" id="again">もう一度やる</button><button class="btn" id="copy">ログをコピー</button></div>
+    <p class="muted" id="copymsg" hidden></p>
+    <textarea id="logbox" readonly hidden aria-label="結果のログ"></textarea>
+  </section>
+</div>
+
+<script>
+let TS=1;
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*TS));
+const raf=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const pct=x=>Math.round(x*100);
+const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0)}
+function clickOnce(el){return new Promise(r=>el.addEventListener("click",r,{once:true}))}
+async function intro(n,title,html){$("iN").textContent=`ゲーム ${n} / 4`;$("iT").textContent=title;$("iB").innerHTML=html;show("intro");await clickOnce($("iGo"))}
+let D={};
+
+// ---- 1. 止まれるか（Go/No-Go） ----
+let gWin=null,gPrem=0,gActive=false;
+function gResp(e){
+  if(!gActive)return;
+  if(e.type==="keydown"){if(e.code!=="Space")return;e.preventDefault();if(e.repeat)return}
+  const t=performance.now();
+  if(gWin){if(gWin.rt==null)gWin.rt=t-gWin.t0}else gPrem++;
+}
+$("gStage").addEventListener("pointerdown",gResp);
+document.addEventListener("keydown",gResp);
+function gngList(nGo,nNo){let a;do{a=shuffle([...Array(nGo).fill(true),...Array(nNo).fill(false)])}while(!a.slice(0,4).every(x=>x)||/fff/.test(a.map(x=>x?"t":"f").join("")));return a}
+async function gngBlock(list,practice){
+  const out=[],stim=$("gStim"),fb=$("gFb");gActive=true;
+  $("gTag").textContent=practice?"練習":"本番";
+  for(let i=0;i<list.length;i++){
+    $("gCount").textContent=`${i+1} / ${list.length}`;$("gProg").style.width=(i/list.length*100)+"%";
+    stim.className="";
+    await sleep(practice?900:ri(700,1300));
+    fb.textContent="";
+    const go=list[i];
+    stim.className=go?"go":"nogo";
+    await raf();
+    gWin={t0:performance.now(),rt:null};
+    await sleep(500);stim.className="";await sleep(500);
+    const rt=gWin.rt;gWin=null;
+    out.push({go,rt,half:i<list.length/2?0:1});
+    if(practice)fb.textContent=go?(rt!=null?"OK":"押し忘れ！"):(rt!=null?"赤は押さない！":"OK");
+  }
+  gActive=false;return out;
+}
+
+// ---- 2. 色を答える（ストループ） ----
+const COL=[{k:"red",w:"あか"},{k:"blue",w:"あお"},{k:"yellow",w:"きいろ"},{k:"green",w:"みどり"}];
+let sResolve=null,sCur=null;
+COL.forEach((c,i)=>{
+  const b=document.createElement("button");b.className="sw";b.id="sw"+i;
+  b.innerHTML=`<i style="background:var(--c-${c.k})"></i><span>${i+1} ${c.w}</span>`;
+  b.addEventListener("pointerdown",e=>{e.preventDefault();if(sResolve)sResolve(c.k)});
+  b.addEventListener("click",e=>{if(e.detail===0&&sResolve)sResolve(c.k)});
+  $("sBtns").append(b);
+});
+document.addEventListener("keydown",e=>{if(sResolve&&/^[1-4]$/.test(e.key))sResolve(COL[+e.key-1].k)});
+function stroopList(nc,ni){
+  const c=[];for(let i=0;i<nc;i++){const k=COL[i%4];c.push({word:k,ink:k.k})}
+  const pairs=[];COL.forEach(w=>COL.forEach(x=>{if(w.k!==x.k)pairs.push({word:w,ink:x.k})}));
+  let p=[];while(p.length<ni)p=p.concat(shuffle(pairs));
+  return shuffle(c.concat(p.slice(0,ni)));
+}
+async function stroopBlock(list,practice){
+  const out=[],w=$("sWord"),fb=$("sFb");
+  $("sTag").textContent=practice?"練習":"本番";
+  for(let i=0;i<list.length;i++){
+    const t=list[i];$("sCount").textContent=`${i+1} / ${list.length}`;
+    w.textContent="+";w.style.color="var(--muted)";
+    await sleep(practice?700:ri(400,700));
+    fb.textContent="";
+    w.textContent=t.word.w;w.style.color=`var(--c-${t.ink})`;sCur=t;
+    await raf();const t0=performance.now();
+    const ans=await new Promise(r=>{sResolve=r;setTimeout(()=>r(null),3000*TS)});
+    const rt=performance.now()-t0;sResolve=null;sCur=null;
+    out.push({cong:t.word.k===t.ink,ok:ans===t.ink,rt:ans?rt:null});
+    if(practice)fb.textContent=ans===t.ink?"OK":ans?"文字の「色」を選んでね":"時間切れ";
+  }
+  w.textContent="";return out;
+}
+
+// ---- 3. 風船（BART） ----
+async function bart(n){
+  const res=[];let total=0;const bl=$("balloon"),msg=$("bMsg"),pump=$("bPump"),col=$("bCol");
+  for(let i=0;i<n;i++){
+    const th=ri(1,32);let p=0;
+    $("bN").textContent=`風船 ${i+1} / ${n}`;$("bTotal").textContent=`合計 ${yen(total)}`;
+    bl.className="";bl.style.width="18%";msg.textContent="";$("bCur").textContent=`この風船：${yen(0)}`;
+    pump.disabled=col.disabled=false;
+    const out=await new Promise(r=>{
+      pump.onclick=()=>{p++;bl.style.width=(18+p*2.4)+"%";$("bCur").textContent=`この風船：${yen(p*10)}`;if(p>=th)r("pop")};
+      col.onclick=()=>r("collect");
+    });
+    pump.onclick=col.onclick=null;pump.disabled=col.disabled=true;
+    if(out==="pop"){bl.classList.add("pop");msg.textContent="パン！ この風船は0円"}
+    else{total+=p*10;msg.textContent=`${yen(p*10)} を受け取りました`;$("bTotal").textContent=`合計 ${yen(total)}`}
+    res.push({p,popped:out==="pop"});
+    await sleep(1100);
+  }
+  return {res,total};
+}
+
+// ---- 4. 今か、あとか（遅延割引） ----
+async function dd(){
+  const DL=[["1週間後",7],["1か月後",30],["半年後",182],["1年後",365],["5年後",1825]];
+  const st=DL.map(([l,d])=>({l,d,lo:0,hi:10000,cur:5000}));
+  const A=$("dA"),B=$("dB");let k=0;
+  for(let r=0;r<4;r++)for(const s of shuffle(st)){
+    k++;$("dCount").textContent=`${k} / ${st.length*4}`;
+    const now=`<small>今すぐ</small><b>${yen(s.cur)}</b>`,lat=`<small>${s.l}に</small><b>${yen(10000)}</b>`;
+    const nf=Math.random()<.5;A.innerHTML=nf?now:lat;B.innerHTML=nf?lat:now;
+    A.disabled=B.disabled=false;
+    const ch=await new Promise(res=>{A.onclick=()=>res(nf?"now":"later");B.onclick=()=>res(nf?"later":"now")});
+    A.onclick=B.onclick=null;A.disabled=B.disabled=true;
+    if(ch==="now")s.hi=s.cur;else s.lo=s.cur;
+    s.cur=Math.round((s.lo+s.hi)/2/50)*50;
+    await sleep(250);
+  }
+  const pts=st.map(s=>({l:s.l,d:s.d,v:(s.lo+s.hi)/2})).sort((a,b)=>a.d-b.d);
+  // 待つ期間は対数で並べ、近い将来と遠い将来を同じ重みで評価する
+  const lx=d=>Math.log(1+d)/Math.log(1+1825);
+  let auc=0,px=0,py=1;pts.forEach(p=>{const x=lx(p.d),y=p.v/10000;auc+=(x-px)*(y+py)/2;px=x;py=y});
+  return {pts,auc};
+}
+
+// ---- 進行 ----
+async function run(){
+  D={};
+  await intro(1,"止まれるか",`<p>画面に<span class="mini go"></span><b>緑の丸</b>が出たら、すぐに枠の中をタップ。<span class="mini nogo"></span><b>赤い四角</b>が出たら、何もしないでください。</p><p>できるだけ速く、でも赤では押さないように。パソコンではスペースキーでも押せます。</p><p class="muted">最初に10回の練習、そのあと本番が約2分半です。</p>`);
+  show("gng");
+  await gngBlock(gngList(7,3),true);
+  $("gFb").textContent="ここから本番";await sleep(1600);
+  gPrem=0;
+  D.gng=await gngBlock(gngList(54,18),false);D.prem=gPrem;
+  $("metaN").textContent=`赤い四角は全部で${D.gng.filter(t=>!t.go).length}回出ました。`;
+  show("meta");
+  D.guess=await new Promise(r=>$("metaOpts").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>r(i)));
+  await intro(2,"色を答える",`<p>色のついた文字が出ます。文字を<b>読まずに</b>、文字に塗られている<b>色</b>を下のボタンから選んでください。</p><p>例：<b style="color:var(--c-blue);font-size:1.3rem">あか</b> → 書いてあるのは「あか」でも、色は青なので、正解は<b>「あお」</b></p><p>例：<b style="color:var(--c-red);font-size:1.3rem">あか</b> → 色も赤なので、正解は<b>「あか」</b></p><p class="muted">できるだけ速く、正確に。キーボードの1〜4でも選べます。練習8回のあと本番48回です。</p>`);
+  show("stroop");
+  for(let tries=0;tries<3;tries++){
+    const pr=await stroopBlock(stroopList(4,4),true);
+    if(pr.filter(t=>!t.cong&&t.ok).length>=3||tries===2)break;
+    await intro(2,"もう一度練習しましょう",`<p>練習で、文字の<b>読み</b>のほうを選んでいたようです。</p><p>このゲームで答えるのは<b>文字の色</b>です。<b style="color:var(--c-green);font-size:1.3rem">あお</b> と出たら、読みは「あお」でも、色が緑なので正解は<b>「みどり」</b>です。</p>`);
+    show("stroop");
+  }
+  $("sFb").textContent="ここから本番";$("sWord").textContent="";await sleep(1400);
+  D.stroop=await stroopBlock(stroopList(24,24),false);
+  await intro(3,"風船",`<p>「ふくらませる」を押すたびに、風船に<b>10円</b>たまります。「受け取る」を押すと、その風船のお金が合計に入ります。</p><p>ただし風船はいつか割れます。割れるとその風船のお金は<b>0円</b>。どこで止めるかはあなた次第です。</p><p class="muted">風船は12個。割れるタイミングは毎回ランダムです。</p>`);
+  show("bart");D.bart=await bart(12);
+  await intro(4,"今か、あとか",`<p>「今すぐもらえる金額」と「あとでもらえる1万円」のどちらがいいかを、20回選びます。</p><p class="muted">仮の話ですが、本当にもらえるつもりで直感で選んでください。正解はありません。</p>`);
+  show("dd");D.dd=await dd();
+  finish();
+}
+
+// ---- 分析 ----
+function loadHist(){try{return JSON.parse(localStorage.getItem("psyHist")||"[]")}catch(e){return []}}
+function saveHist(h){try{localStorage.setItem("psyHist",JSON.stringify(h.slice(-20)))}catch(e){}}
+const lvl=(pos,b)=>pos<b[0]?0:pos>b[1]?2:1;
+const BUCK=[[0,0],[1,2],[3,5],[6,9],[10,99]];
+let lastLog="";
+function analyze(){
+  const g=D.gng,goT=g.filter(t=>t.go),noT=g.filter(t=>!t.go);
+  const hits=goT.filter(t=>t.rt!=null&&t.rt>=150);
+  const om=goT.filter(t=>t.rt==null).length,antic=goT.filter(t=>t.rt!=null&&t.rt<150).length;
+  const com=noT.filter(t=>t.rt!=null).length,cr=com/noT.length;
+  const rts=hits.map(t=>t.rt),mrt=mean(rts),cv=rts.length>2?sd(rts)/mrt:0;
+  const errH=h=>g.filter(t=>t.half===h&&(t.go?t.rt==null:t.rt!=null)).length;
+  const e1=errH(0),e2=errH(1);
+  const rt1=mean(hits.filter(t=>t.half===0).map(t=>t.rt)),rt2=mean(hits.filter(t=>t.half===1).map(t=>t.rt));
+  const focus=om+Math.max(0,e2-e1);
+  const s=D.stroop,okC=s.filter(t=>t.cong&&t.ok).map(t=>t.rt),okI=s.filter(t=>!t.cong&&t.ok).map(t=>t.rt);
+  const sdiff=okC.length&&okI.length?mean(okI)-mean(okC):0;
+  const errC=s.filter(t=>t.cong&&!t.ok).length,errI=s.filter(t=>!t.cong&&!t.ok).length,nInc=s.filter(t=>!t.cong).length,incAcc=(nInc-errI)/nInc;
+  const b=D.bart.res,unp=b.filter(x=>!x.popped),adj=unp.length?mean(unp.map(x=>x.p)):mean(b.map(x=>x.p)),pops=b.filter(x=>x.popped).length;
+  const aP=[],aC=[];for(let i=1;i<b.length;i++)(b[i-1].popped?aP:aC).push(b[i].p-b[i-1].p);
+  const auc=D.dd.auc,pts=D.dd.pts;
+  let viol=0;for(let i=1;i<pts.length;i++)if(pts[i].v>pts[i-1].v+600)viol++;
+  const actB=BUCK.findIndex(([a,z])=>com>=a&&com<=z);
+  return {nInc,incAcc,om,antic,com,cr,mrt,cv,e1,e2,rt1,rt2,focus,sdiff,errC,errI,mC:mean(okC),mI:mean(okI),adj,pops,aP:mean(aP),aC:mean(aC),nP:aP.length,total:D.bart.total,auc,pts,viol,actB,guess:D.guess,prem:D.prem,nNo:noT.length,nGo:goT.length};
+}
+function axesOf(M){
+  return [
+    {k:"brake",name:"衝動のブレーキ",l:"とっさに止まれる",r:"先に手が出やすい",pos:clamp(M.cr/0.5),band:[0.1,0.5],val:`赤で押した ${M.com}/${M.nNo}回（${pct(M.cr)}%）`,pv:p=>`${pct(p.cr)}%`,
+      c:["赤が出た瞬間に、しっかり手を止められています。","一般的な範囲です。","勢いで先に手が出やすい傾向があります。スピードに乗ると、止まる判断が間に合わなくなりやすいタイプです。"]},
+    {k:"focus",name:"集中の持続",l:"最後まで保てる",r:"途中で波が出る",pos:clamp(M.focus/12),band:[0,0.34],val:`見逃し ${M.om}回・ミス 前半${M.e1}→後半${M.e2}`,pv:p=>`見逃し指標 ${p.focus}`,
+      c:["","最後まで集中を保てていました。","見逃しや後半のミスが目立ちました。単調な作業が続くと、注意が途切れやすいタイプです。"]},
+    {k:"rhythm",name:"反応のムラ",l:"一定のリズム",r:"速さにムラがある",pos:clamp((M.cv-0.1)/0.3),band:[0.067,0.5],val:`ばらつき ${M.cv.toFixed(2)}（平均 ${Math.round(M.mrt)}ms）`,pv:p=>p.cv.toFixed(2),
+      c:["反応の速さがとても一定です。","一般的な範囲です。","反応の速さにムラがあります。注意が一瞬それて戻る、を繰り返しているときに出やすいパターンです。"]},
+    M.incAcc<0.6?{k:"interf",name:"惑わされにくさ",l:"惑わされにくい",r:"惑わされやすい",pos:null,band:[0.13,0.6],val:`色と文字が違う問題の正解 ${M.nInc-M.errI}/${M.nInc}`,pv:p=>`${Math.round(p.sdiff)}ms`,
+      c:["","色と文字が違う問題の多くで、文字の読みのほうを選んでいました。ルールの取り違えの可能性が高いため、この軸は測定できませんでした。",""]}:
+    {k:"interf",name:"惑わされにくさ",l:"惑わされにくい",r:"惑わされやすい",pos:clamp(M.sdiff/300),band:[0.13,0.6],val:`遅れ ${Math.round(M.sdiff)}ms・間違い ${M.errI}回`,pv:p=>`${Math.round(p.sdiff)}ms`,
+      c:["文字の意味に引っ張られず、色だけを素早く選べています。","一般的な範囲です。","文字の意味に引っ張られて、色を答えるのに時間がかかっています。目に入った情報を無視するのが少し苦手なタイプです。"]},
+    {k:"risk",name:"リスクの取り方",l:"慎重",r:"大胆",pos:clamp(M.adj/16/1.6),band:[0.34,0.625],val:`平均 ${M.adj.toFixed(1)}回ふくらませた・割れた ${M.pops}/12`,pv:p=>`${p.adj.toFixed(1)}回`,
+      c:["割れる前に早めに受け取る、慎重なタイプです。もうけるより、損を避けることを優先します。","ほどよくリスクを取る、バランスのいいタイプです。","割れるギリギリまで攻める、大胆なタイプです。大きなリターンのためならリスクを取れます。"]},
+    {k:"patience",name:"待つ力",l:"今すぐ派",r:"将来派",pos:clamp((M.auc-0.3)/0.7),band:[0.43,0.83],val:`指標 ${M.auc.toFixed(2)}`,pv:p=>p.auc.toFixed(2),
+      c:["目の前の報酬を選びやすいタイプです。待つことへの抵抗が大きめです。","一般的な範囲です。","先の大きな報酬のために、しっかり待てるタイプです。"]}
+  ];
+}
+function finish(){
+  const M=analyze(),AX=axesOf(M),L={};AX.forEach(a=>L[a.k]=a.pos==null?1:lvl(a.pos,a.band));
+  const hist=loadHist(),prev=hist[hist.length-1];
+  const I=(L.brake===2)+(L.risk===2)+(L.patience===0),C=(L.brake===0)+(L.risk===0)+(L.patience===2),W=(L.rhythm===2)+(L.focus===2);
+  let type,desc;
+  if(W>=1&&I>=2){type="直感で動く勢い型";desc="判断が速く、思い切りがいい一方で、勢いのまま進んで見落としや後悔が出やすいタイプです。チェックリストや「一呼吸おく」仕組みが合います。"}
+  else if(I>=2){type="スピード重視の行動派";desc="考えるより先に動けるタイプです。決断が速く行動力がありますが、止まる・待つ場面では意識的なブレーキが役に立ちます。"}
+  else if(C>=2){type="石橋を叩く慎重派";desc="リスクや失敗を避けて、確実な選択をするタイプです。ミスは少ない反面、チャンスを見送りがちな面もあります。"}
+  else if(W>=2){type="波のある集中型";desc="乗っているときは速くて正確ですが、単調な作業では注意が途切れる瞬間が出やすいタイプです。作業を短く区切って休憩を挟むやり方が合います。"}
+  else if(L.interf===2){type="情報に敏感な受信型";desc="目に入る情報をよく拾う分、関係ない情報にも引っ張られやすいタイプです。作業中は通知や視界のノイズを減らすと力を出しやすくなります。"}
+  else{type="バランス型";desc="どの項目にも大きな偏りがなく、場面に合わせて判断できるタイプです。"}
+  const n=(L.brake===2)+(L.rhythm===2)+(L.focus===2);
+  const adhd=n>=2?`衝動のブレーキ・反応のムラ・集中の持続は、ADHDの研究でも使われる指標です。今回はこのうち${n}つが一般的な範囲を超えていました。これだけで判断はできませんが、日常の困りごとと合わせて専門家に相談するときの材料になります。`
+    :`ADHDの研究でも使われる指標（衝動のブレーキ・反応のムラ・集中の持続）は、${n===0?"どれも":"ほとんどが"}一般的な範囲に収まっていました。短いゲームなので、眠気や体調でも変わります。`;
+  $("rType").textContent=type;$("rDesc").textContent=desc;$("rAdhd").textContent=adhd;
+  $("rAxes").innerHTML=AX.map(a=>{const lv=L[a.k];return `<div class="ax"><div class="axh"><b>${a.name}</b><span>${a.val}${prev&&prev[a.k]!=null?`（前回 ${a.pv(prev[a.k])}）`:""}</span></div>
+    <div class="axbar"><span class="band" style="left:${a.band[0]*100}%;width:${(a.band[1]-a.band[0])*100}%"></span>${a.pos==null?"":`<i class="mk" style="left:${a.pos*100}%"></i>`}</div>
+    <div class="axl"><span>${a.l}</span><span>${a.r}</span></div><p>${a.c[lv]}</p></div>`}).join("");
+  // 気づき
+  const ins=[];
+  const g=M.guess,ab=M.actB;
+  ins.push(g===ab?`<b>自分の見積もり：</b>赤で押した回数（${M.com}回）を、ほぼ正確に把握できていました。自分の状態を客観的に見られるタイプです。`
+    :g<ab?`<b>自分の見積もり：</b>赤で押した回数を「${$("metaOpts").children[g].textContent}」と見積もりましたが、実際は${M.com}回でした。自分では気づかないうちにミスが出ているタイプかもしれません。`
+    :`<b>自分の見積もり：</b>赤で押した回数を「${$("metaOpts").children[g].textContent}」と見積もりましたが、実際は${M.com}回でした。自分に厳しめで、ミスを気にしやすいタイプかもしれません。`);
+  if(M.mrt<330&&M.cr>0.25)ins.push("反応はかなり速く（平均"+Math.round(M.mrt)+"ms）、その分止まる判断が追いつかない場面がありました。速さを優先するタイプです。");
+  else if(M.mrt>450&&M.cr<0.1)ins.push("反応をやや遅らせて、正確さを優先する戦略をとっていました。");
+  if(M.rt2-M.rt1>40)ins.push(`後半になると反応が遅くなっていました（前半${Math.round(M.rt1)}ms → 後半${Math.round(M.rt2)}ms）。疲れや飽きが反応に出るタイプです。`);
+  if(M.prem>=3)ins.push(`図形が出る前のタップ（フライング）が${M.prem}回ありました。待ちきれずに動きやすいサインです。`);
+  if(M.incAcc<0.6)ins.push(`色と文字が違う問題で${M.errI}回、文字の読みのほうを選んでいました。ルールを「文字を読む」と受け取っていた可能性があります。このゲームだけやり直すと、惑わされにくさが測れます。`);
+  else if(M.errI>=4)ins.push(`色と文字が違う問題で${M.errI}回間違えました。急ぐと、文字の意味のほうに反応してしまうようです。`);
+  if(M.nP){if(M.aP<-3)ins.push("風船が割れた直後は、次の風船で大きく慎重になっていました。失敗から強く学ぶ（引きずりやすい）タイプです。");
+    else if(M.aP>-1)ins.push("風船が割れた後も、攻め方はほとんど変わりませんでした。失敗を引きずらないタイプです。");}
+  ins.push(`風船の合計は${yen(M.total)}でした。期待値が最大になるのは、毎回16回前後でやめる戦略です。`);
+  if(M.viol)ins.push("「今か、あとか」で、待つ期間が長いほうを高く評価する逆転がありました。選ぶときに迷いがあったようです。");
+  $("rIns").innerHTML=ins.map(t=>`<li>${t}</li>`).join("");
+  const raw=[
+    `止まれるか: 緑${M.nGo}回・赤${M.nNo}回 / 赤で押した${M.com}回 / 見逃し${M.om}回 / フライング${M.prem}回 / 反応 平均${Math.round(M.mrt)}ms ばらつき${M.cv.toFixed(2)} / 前半${Math.round(M.rt1)}ms 後半${Math.round(M.rt2)}ms`,
+    `色を答える: 一致 ${isNaN(M.mC)?"—":Math.round(M.mC)+"ms"}（誤${M.errC}） / 不一致 ${isNaN(M.mI)?"—":Math.round(M.mI)+"ms"}（誤${M.errI}） / 差 ${Math.round(M.sdiff)}ms`,
+    `風船: ${D.bart.res.map(x=>x.popped?`×${x.p}`:x.p).join(" ")}（×=割れた） / 割れなかった風船の平均 ${M.adj.toFixed(1)}回 / 合計 ${yen(M.total)}`,
+    `今か、あとか（1万円と同じ価値になる今の金額）: ${M.pts.map(p=>`${p.l} ${yen(p.v)}`).join(" / ")} / 指標 ${M.auc.toFixed(2)}`
+  ].join("\n");
+  $("rRaw").textContent=raw;
+  const d=new Date(),p2=n=>String(n).padStart(2,"0"),date=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const rec={date,cr:M.cr,focus:M.focus,cv:M.cv,sdiff:M.incAcc<0.6?null:M.sdiff,adj:M.adj,auc:M.auc,type};
+  const AXK={brake:"cr",focus:"focus",rhythm:"cv",interf:"sdiff",risk:"adj",patience:"auc"};
+  Object.entries(AXK).forEach(([k,f])=>rec[k]=rec[f]!=null?{[f]:rec[f]}:null);
+  const h=hist.concat([rec]);saveHist(h);
+  $("rHist").textContent=h.length>1?`これまで${h.length}回の記録（タイプ: ${h.slice(-5).map(x=>x.type).join(" → ")}）。同じ端末・似た時間帯で比べると変化が見やすくなります。`:"";
+  lastLog=[
+    "# ふるまい心理ラボ 結果ログ",`実施日: ${date}`,
+    "※研究で使われる課題（Go/No-Go、ストループ、BART、遅延割引）を簡略化した自作版。基準はおおまかな目安で、診断ではない。",
+    "","## タイプ",`${type} — ${desc}`,"",adhd,
+    "","## 6つの軸（0=左端, 100=右端、一般的な範囲つき）",
+    ...AX.map(a=>`- ${a.name}（${a.l} ↔ ${a.r}）: 位置 ${a.pos==null?"測定できず":pct(a.pos)}（一般的な範囲 ${pct(a.band[0])}〜${pct(a.band[1])}）/ ${a.val} / ${a.c[L[a.k]]}`),
+    "","## ゲームから見えたこと",...ins.map(t=>"- "+t.replace(/<[^>]+>/g,"")),
+    "","## くわしい数値",raw,
+    ...(h.length>1?["","## 過去の記録",...h.map(x=>`- ${x.date} ${x.type} / 赤で押した率${pct(x.cr)}% ばらつき${x.cv.toFixed(2)} 惑わされ${x.sdiff==null?"—":Math.round(x.sdiff)+"ms"} 風船${x.adj.toFixed(1)}回 待つ力${x.auc.toFixed(2)}`)]:[])
+  ].join("\n");
+  $("logbox").hidden=true;$("copymsg").hidden=true;
+  show("result");
+}
+$("copy").onclick=()=>{
+  const box=$("logbox"),msg=$("copymsg");box.value=lastLog;
+  const fallback=()=>{box.hidden=false;box.focus();box.select();msg.hidden=false;msg.textContent="自動コピーできなかったので、下の欄を全選択してコピーしてください。"};
+  try{navigator.clipboard.writeText(lastLog).then(()=>{msg.hidden=false;msg.textContent="コピーしました。AIとのチャットに貼り付けて使えます。";box.hidden=true},fallback)}catch(e){fallback()}
+};
+$("go").onclick=()=>run();$("again").onclick=()=>run();
+</script>
+</body>
+</html>
